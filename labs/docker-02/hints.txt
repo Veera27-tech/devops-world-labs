@@ -1,0 +1,5 @@
+Start with: FROM python:3.12-slim, then WORKDIR /app and COPY src/ .
+CMD ["python", "app.py"] starts the app.
+Add a user, then switch to it: RUN useradd --uid 10001 appuser and USER appuser
+The slim image has no curl. A health check can use Python: HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000')"
+echo .env > .dockerignore, then docker build -t devops-app:1 . and docker run -d --name api -p 8000:8000 devops-app:1

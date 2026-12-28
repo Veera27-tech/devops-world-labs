@@ -1,0 +1,5 @@
+sudo groupadd devops, then sudo useradd -m -s /bin/bash -G devops deploy
+The rule line is: %devops ALL=(root) NOPASSWD: /usr/bin/apt-get update
+Write it with: echo '%devops ALL=(root) NOPASSWD: /usr/bin/apt-get update' | sudo tee /etc/sudoers.d/devops, then sudo chmod 440 /etc/sudoers.d/devops and sudo visudo -cf /etc/sudoers.d/devops
+sudo usermod -L olduser locks the password. Check with: sudo passwd -S olduser
+sudo mkdir /srv/team, sudo chgrp devops /srv/team, sudo chmod 2770 /srv/team

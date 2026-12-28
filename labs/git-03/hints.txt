@@ -1,0 +1,4 @@
+git merge feature/port shows CONFLICT in config.yml. git status lists the files to fix.
+Open config.yml. Keep the lines you want and delete the <<<<<<<, ======= and >>>>>>> lines.
+git diff shows what is still in conflict.
+git add config.yml then git commit (keep the message Git suggests).

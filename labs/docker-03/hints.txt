@@ -1,0 +1,5 @@
+docker network create appnet and docker volume create cachedata
+docker run -d --name cache --network appnet -v cachedata:/data redis:7-alpine redis-server --appendonly yes
+A temporary container: docker run --rm --network appnet redis:7-alpine redis-cli -h cache set greeting hello
+docker rm -f cache, then run the same docker run command again.
+Test it: docker exec cache redis-cli get greeting

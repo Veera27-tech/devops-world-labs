@@ -1,0 +1,5 @@
+Look at a few lines first: head /var/log/shop/access.log. The status is field 4 and the time is field 5.
+awk '$4 >= 500 && $4 < 600' /var/log/shop/access.log > errors.txt
+wc -l < errors.txt prints only the number.
+awk '{print $1}' file | sort | uniq -c | sort -rn | head -1 shows the busiest IP with its count. Keep only the IP.
+awk '$5 > 1000 {print $3}' file | sort -u > slow.txt

@@ -1,0 +1,11 @@
+cd project 2>/dev/null || { no "Folder project exists" "lab reset"; return 0; }
+t "project is a Git repository" "git init -b main" '[ -d .git ]'
+t "The branch is called main" "git init -b main, or git branch -m main" '[ "$(git branch --show-current)" = main ]'
+t "Your name and email are set for this repository" "git config user.name ... and git config user.email ..." '[ -n "$(git config --local user.name)" ] && [ -n "$(git config --local user.email)" ]'
+t ".gitignore ignores .log files and .env" "Put *.log and .env in .gitignore" 'git check-ignore -q notes.log && git check-ignore -q .env && git check-ignore -q other.log'
+t ".env and notes.log are not committed" "If you committed them: git rm --cached .env notes.log" '[ -d .git ] && ! git ls-files --error-unmatch .env && ! git ls-files --error-unmatch notes.log'
+t "app.py, README.md and .gitignore are committed" "git add . then commit" 'git ls-files --error-unmatch app.py README.md .gitignore'
+t "The first commit is \"Initial commit\"" "git commit -m \"Initial commit\"" '[ "$(git log --reverse --format=%s | head -1)" = "Initial commit" ]'
+t "A commit \"Add greeting\" changes app.py" "Edit app.py, then git commit -am \"Add greeting\"" 'c=$(git log --format="%H %s" | grep " Add greeting$" | head -1 | cut -d" " -f1); [ -n "$c" ] && git show --name-only --format= "$c" | grep -qx app.py'
+t "app.py prints Hello, DevOps World" "Change the print line." 'git show HEAD:app.py | grep -q "Hello, DevOps World"'
+t "Nothing left to commit" "git status shows what is left." '[ -d .git ] && git rev-parse -q --verify HEAD && [ -z "$(git status --porcelain)" ]'

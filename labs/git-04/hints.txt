@@ -1,0 +1,4 @@
+git status shows secrets.txt under "Changes to be committed".
+git restore --staged secrets.txt unstages it and keeps the file.
+echo secrets.txt >> .gitignore, git add .gitignore, git commit -m "Ignore secrets"
+git log --oneline finds the commit. git revert <hash> undoes it in a new commit.

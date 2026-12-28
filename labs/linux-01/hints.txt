@@ -1,0 +1,5 @@
+mkdir -p creates a folder and its parents: sudo mkdir -p /srv/shop/app
+sudo groupadd shop, then sudo useradd -r -g shop -s /usr/sbin/nologin shopsvc
+echo 'DB_HOST=localhost' | sudo tee /srv/shop/config/db.env
+chown -R changes the owner of a folder and everything in it: sudo chown -R shopsvc:shop /srv/shop
+Set each permission with sudo chmod, for example: sudo chmod 640 /srv/shop/config/db.env

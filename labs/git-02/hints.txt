@@ -1,0 +1,4 @@
+git switch -c feature/login creates the branch and moves to it.
+echo "login page" > login.txt, git add login.txt, git commit -m "Add login page"
+git switch main, then git merge --no-ff feature/login (save the suggested message)
+git branch -d feature/login deletes a branch that is already merged.

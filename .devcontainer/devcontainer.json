@@ -1,0 +1,11 @@
+{
+  "name": "DevOps World labs",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/python:1": {}
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "forwardPorts": [8000, 8001, 8004, 8080, 8081],
+  "hostRequirements": { "cpus": 2 }
+}

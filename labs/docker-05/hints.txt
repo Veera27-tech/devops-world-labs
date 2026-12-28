@@ -1,0 +1,5 @@
+Run it and read the error: docker run --rm fixed:1. Where does COPY put app.py, and which folder does CMD run in?
+docker images shows the size. python:3.12-slim is far smaller than python:latest.
+app.py uses only the Python standard library, so the apt-get line is not needed.
+Add USER 10001 before CMD.
+A .dockerignore in the app folder with the lines debug.log and .git, then rebuild and run: docker run -d --name fixed -p 8001:8000 fixed:1

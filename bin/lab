@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# lab: start, check and reset DevOps World practice labs.
+set -u
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+LABS="$ROOT/labs"
+WORK="$HOME/labs"
+STATE="$HOME/.lab"
+mkdir -p "$WORK" "$STATE"
+B=$'\e[1m'; G=$'\e[32m'; R=$'\e[31m'; Y=$'\e[33m'; N=$'\e[0m'
+
+conf() { sed -n "s/^$2=//p" "$LABS/$1/lab.conf"; }
+current() { cat "$STATE/current" 2>/dev/null; }
+need_id() {
+  local id="${1:-$(current)}"
+  if [ -z "$id" ]; then echo "Which lab? Example: lab start linux-01" >&2; exit 2; fi
+  if [ ! -f "$LABS/$id/lab.conf" ]; then echo "No lab called '$id'. Type: lab list" >&2; exit 2; fi
+  echo "$id"
+}
+who() { local u="${GITHUB_USER:-}"; echo "${u,,}"; }
+code() { printf 'devops-world|%s|%s' "$1" "$(who)" | sha256sum | cut -c1-10 | tr a-f A-F | sed 's/^\(.....\)/\1-/'; }
+run_part() { # run setup.sh or reset.sh of a lab
+  local id=$1 part=$2
+  [ -f "$LABS/$id/$part" ] || return 0
+  ( cd "$WORK/$id" && LAB_ID="$id" LAB_DIR="$WORK/$id" LAB_SRC="$LABS/$id" bash "$LABS/$id/$part" )
+}
+
+case "${1:-help}" in
+  list)
+    printf "${B}%-11s %-13s %-6s %s${N}\n" "LAB" "LEVEL" "MIN" "TITLE"
+    for d in "$LABS"/*/; do
+      id=$(basename "$d"); mark="  "
+      [ -f "$STATE/done-$id" ] && mark="${G}✔${N} "
+      printf "%-11s %-13s %-6s %s%s\n" "$id" "$(conf "$id" LEVEL)" "$(conf "$id" MINUTES)" "$mark" "$(conf "$id" TITLE)"
+    done
+    echo; echo "Start one with: lab start <lab>" ;;
+  start)
+    id=$(need_id "${2:-}") || exit $?
+    echo "Preparing $id ..."
+    mkdir -p "$WORK/$id"
+    [ -d "$LABS/$id/files" ] && cp -rn "$LABS/$id/files/." "$WORK/$id/"
+    if ! run_part "$id" setup.sh; then echo "${R}Setup failed.${N} Try: lab reset $id"; exit 1; fi
+    echo "$id" > "$STATE/current"; rm -f "$STATE/hints-$id"
+    echo; echo "${B}$(conf "$id" TITLE)${N}  ($(conf "$id" LEVEL), about $(conf "$id" MINUTES) min)"
+    echo "Your folder: ${B}~/labs/$id${N}"
+    echo "Read the tasks:  cat ~/labs/$id/README.md   (or open it in the editor)"
+    cp "$LABS/$id/README.md" "$WORK/$id/README.md"
+    echo "Check your work: lab check" ;;
+  check)
+    id=$(need_id "${2:-}") || exit $?
+    [ -d "$WORK/$id" ] || { echo "Start it first: lab start $id"; exit 2; }
+    echo "${B}Checking $id${N}"
+    out=$(cd "$WORK/$id" && LAB_DIR="$WORK/$id" LAB_SRC="$LABS/$id" bash -c 'source "$0"; FAILS=0; source "$1"; echo "@@FAILS=$FAILS"' "$ROOT/bin/lib.sh" "$LABS/$id/check.sh" 2>&1)
+    echo "$out" | grep -v '^@@FAILS='
+    fails=$(echo "$out" | sed -n 's/^@@FAILS=//p'); fails=${fails:-1}
+    if [ "$fails" = 0 ]; then
+      touch "$STATE/done-$id"
+      echo; echo "${G}${B}All checks passed. Well done!${N}"
+      if [ -n "$(who)" ]; then echo "Completion code for DevOps World: ${B}$(code "$id")${N}  (GitHub user: $(who))"
+      else echo "${Y}No GitHub username found, so no completion code. Run: export GITHUB_USER=yourname${N}"; fi
+    else
+      echo; echo "${R}$fails check(s) still failing.${N} Need a nudge? lab hint"
+      exit 1
+    fi ;;
+  hint)
+    id=$(need_id "${2:-}") || exit $?
+    n=$(( $(cat "$STATE/hints-$id" 2>/dev/null || echo 0) + 1 ))
+    total=$(grep -c . "$LABS/$id/hints.txt")
+    [ "$n" -gt "$total" ] && n=$total
+    echo "$n" > "$STATE/hints-$id"
+    echo "${Y}Hint $n of $total:${N} $(grep . "$LABS/$id/hints.txt" | sed -n "${n}p")"
+    [ "$n" -lt "$total" ] && echo "Run lab hint again for the next one." ;;
+  reset)
+    id=$(need_id "${2:-}") || exit $?
+    read -r -p "This deletes your work in ~/labs/$id and starts $id again. Continue? [y/N] " a
+    [ "${a,,}" = y ] || { echo "Cancelled."; exit 0; }
+    run_part "$id" reset.sh 2>/dev/null
+    rm -rf "${WORK:?}/$id" "$STATE/done-$id" "$STATE/hints-$id"
+    exec "$0" start "$id" ;;
+  *)
+    cat <<H
+${B}lab${N} - DevOps World practice labs
+  lab list           show all labs
+  lab start <lab>    prepare a lab, for example: lab start linux-01
+  lab check          check the current lab
+  lab hint           show the next hint
+  lab reset          throw your work away and start the lab again
+H
+    ;;
+esac

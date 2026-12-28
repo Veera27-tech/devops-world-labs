@@ -1,0 +1,5 @@
+sudo ss -ltnp 'sport = :8080' shows the process and its pid=... on port 8080.
+Save it: echo 1234 > ~/labs/linux-04/pid.txt (use the real PID), then stop it: sudo kill 1234
+Python has a simple web server: python3 -m http.server 8080 --directory /srv/www
+Run it in the background: nohup python3 -m http.server 8080 --directory /srv/www > /tmp/web.log 2>&1 &
+nproc prints the number of CPU cores.

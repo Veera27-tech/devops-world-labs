@@ -1,0 +1,5 @@
+All options go before the image name: docker run -d --name web ... nginx:1.27-alpine
+-p 8081:80 publishes the port. The mount needs a full path: -v "$PWD/site":/usr/share/nginx/html:ro
+--restart unless-stopped
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' web > ip.txt
+Made a mistake? Remove it and start again: docker rm -f web

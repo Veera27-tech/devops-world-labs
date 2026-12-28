@@ -1,0 +1,5 @@
+cd ~/labs/git-01/project and run git init -b main
+git config user.name "Your Name" and git config user.email you@example.com (without --global they apply to this repo only)
+printf '*.log\n.env\n' > .gitignore, then git status should no longer list notes.log or .env
+git add . then git commit -m "Initial commit"
+Edit app.py, then git commit -am "Add greeting"

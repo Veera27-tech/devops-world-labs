@@ -1,0 +1,5 @@
+Start the script with #!/usr/bin/env bash and set -euo pipefail, then make it executable: sudo chmod +x /usr/local/bin/backup.sh
+date +%F_%H%M%S gives 2026-12-28_143000. tar -czf /backups/data-$(date +%F_%H%M%S).tar.gz -C /srv data
+For the error: if [ ! -d /srv/data ]; then echo "backup: /srv/data is missing" >&2; exit 1; fi
+ls -1t /backups/data-*.tar.gz lists newest first. tail -n +4 gives everything after the third. Pipe that into xargs -r rm -f
+The cron file line: 30 2 * * * root /usr/local/bin/backup.sh

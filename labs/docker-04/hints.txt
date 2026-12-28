@@ -1,0 +1,5 @@
+compose.yaml starts with services: then one key per service: web: and cache:
+web needs build: ./app, ports: ["8004:8000"], environment: with REDIS_HOST: cache, and depends_on: [cache]
+cache needs image: redis:7-alpine and volumes: ["counts:/data"]. Named volumes are also listed at the end under a top-level volumes: key.
+healthcheck: test: ["CMD", "redis-cli", "ping"], interval: 5s
+docker compose up -d --build, then curl localhost:8004 twice. docker compose logs web shows errors.

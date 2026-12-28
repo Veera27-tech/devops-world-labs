@@ -1,0 +1,5 @@
+The first commit is good: git rev-list --max-parents=0 HEAD prints it.
+git bisect start, git bisect bad HEAD, git bisect good <first commit>
+Let Git test each step for you: git bisect run ./test.sh
+Git prints "<hash> is the first bad commit". Save it: echo <hash> > ~/labs/git-05/bad-commit.txt
+git bisect reset returns you to main.
